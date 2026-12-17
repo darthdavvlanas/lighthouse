@@ -1,0 +1,7 @@
+---
+# Create directory for lighthouse
+- name: Lighthouse prepare
+  ansible.builtin.include_tasks: "./lighthouse_prepare.yml"
+# Download and extract files
+- name: Lighthouse install
+  ansible.builtin.include_tasks: "./download_lighthouse.yml"

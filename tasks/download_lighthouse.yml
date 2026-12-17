@@ -1,0 +1,13 @@
+---
+# Download and extract lighthouse
+- name: Download Lighthouse archive
+  ansible.builtin.get_url:
+    url: "https://github.com/VKCOM/lighthouse/archive/refs/heads/master.tar.gz"
+    dest: "/tmp/lighthouse.tar.gz"
+    mode: "0644"
+- name: Extract Lighthouse
+  ansible.builtin.unarchive:
+    src: "/tmp/lighthouse.tar.gz"
+    dest: "/var/www/lighthouse"
+    remote_src: true
+    creates: "/var/www/lighthouse/lighthouse-master/index.html"
