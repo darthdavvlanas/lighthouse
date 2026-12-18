@@ -1,20 +1,23 @@
 ---
-# Create lighthouse directory
 - name: Create Lighthouse directory
+  become: true
   ansible.builtin.file:
-    path: /var/www/lighthouse
+    path: "{{ lighthouse_inst_dir }}"
     state: directory
     mode: "0755"
-# Download lighthouse
+
 - name: Download Lighthouse archive
+  become: true
   ansible.builtin.get_url:
-    url: "https://github.com/VKCOM/lighthouse/archive/refs/heads/master.tar.gz"
-    dest: "/tmp/lighthouse.tar.gz"
+    url: "{{ lighthouse_url }}"
+    dest: "{{ lighthouse_archive }}"
     mode: "0644"
-# Extract lighthouse
+
 - name: Extract Lighthouse
+  become: true
   ansible.builtin.unarchive:
-    src: "/tmp/lighthouse.tar.gz"
-    dest: "/var/www/lighthouse"
+    src: "{{ lighthouse_archive }}"
+    dest: "{{ lighthouse_inst_dir }}"
     remote_src: true
-    creates: "/var/www/lighthouse/lighthouse-master/index.html"
+    extra_opts: ["--strip-components=1"]
+    creates: "{{ lighthouse_inst_dir }}/index.html"

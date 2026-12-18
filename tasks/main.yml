@@ -1,10 +1,10 @@
 ---
+# Install nginx first so that the nginx user exists
+- name: Install nginx
+  ansible.builtin.include_tasks: install_nginx.yml
 # Create directory, download and install lighthouse
 - name: Install lighthouse
-  ansible.builtin.include_tasks: "./install_lighthouse.yml"
-# Install nginx
-- name: Install nginx
-  ansible.builtin.include_tasks: "./install_nginx.yml"
-# Config permissions for nginx on lighthouse directory
+  ansible.builtin.include_tasks: install_lighthouse.yml
+# Set permissions for nginx on the lighthouse directory
 - name: Nginx permissions
-  ansible.builtin.include_tasks: "./nginx_permissions.yml"
+  ansible.builtin.include_tasks: nginx_permissions.yml
