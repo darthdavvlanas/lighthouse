@@ -1,7 +1,10 @@
 ---
-# Create directory for lighthouse
-- name: Lighthouse prepare
-  ansible.builtin.include_tasks: "./lighthouse_prepare.yml"
-# Download and extract files
-- name: Lighthouse install
-  ansible.builtin.include_tasks: "./download_lighthouse.yml"
+# Create directory, download and install lighthouse
+- name: Install lighthouse
+  ansible.builtin.include_tasks: "./install_lighthouse.yml"
+# Install nginx
+- name: Install nginx
+  ansible.builtin.include_tasks: "./install_nginx.yml"
+# Config permissions for nginx on lighthouse directory
+- name: Nginx permissions
+  ansible.builtin.include_tasks: "./nginx_permissions.yml"
