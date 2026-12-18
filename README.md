@@ -21,11 +21,9 @@
 
 | Переменная | По умолчанию | Описание |
 |---|---|---|
-| `lighthouse_inst_dir` | `/var/www/lighthouse` | Каталог установки и root для nginx |
+| `lighthouse_inst_dir` | `/var/www/lighthouse` | Каталог установки; nginx раздаёт `<каталог>/lighthouse-master` |
 | `lighthouse_url` | `https://github.com/VKCOM/lighthouse/archive/refs/heads/master.tar.gz` | URL архива |
 | `lighthouse_archive` | `/tmp/lighthouse.tar.gz` | Куда скачивается архив |
-| `lighthouse_nginx_port` | `80` | Порт nginx |
-| `lighthouse_server_name` | `_` | `server_name` в nginx |
 
 Файл `vars/main.yml` (внутренняя):
 
@@ -42,9 +40,7 @@
 ```yaml
 - hosts: lighthouse
   roles:
-    - role: lighthouse
-      vars:
-        lighthouse_nginx_port: 8080
+    - lighthouse
 ```
 
 ## Структура
@@ -53,7 +49,7 @@
 defaults/main.yml          # переменные по умолчанию
 vars/main.yml              # nginx_user
 handlers/main.yml          # Restart nginx service
-templates/nginx.conf.j2    # конфиг nginx
+templates/nginx.conf.j2    # конфиг nginx (порт 80)
 tasks/main.yml             # порядок: nginx -> lighthouse -> права
 tasks/install_nginx.yml
 tasks/install_lighthouse.yml

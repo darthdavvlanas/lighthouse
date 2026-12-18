@@ -8,6 +8,3 @@ lighthouse_inst_dir: "/var/www/lighthouse"
 lighthouse_url: "https://github.com/VKCOM/lighthouse/archive/refs/heads/master.tar.gz"
 # Temporary location of the downloaded archive
 lighthouse_archive: "/tmp/lighthouse.tar.gz"
-# Nginx listen port and server name
-lighthouse_nginx_port: 80
-lighthouse_server_name: "_"

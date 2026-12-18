@@ -19,5 +19,4 @@
     src: "{{ lighthouse_archive }}"
     dest: "{{ lighthouse_inst_dir }}"
     remote_src: true
-    extra_opts: ["--strip-components=1"]
-    creates: "{{ lighthouse_inst_dir }}/index.html"
+    creates: "{{ lighthouse_inst_dir }}/lighthouse-master/index.html"
