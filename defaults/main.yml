@@ -1,3 +1,4 @@
 #SPDX-License-Identifier: MIT-0
 ---
 # defaults file for lighthouse
+lighthouse_inst_dir: "/var/www/lighthouse"
