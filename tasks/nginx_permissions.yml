@@ -1,6 +1,8 @@
+---
 - name: Set ownership for Lighthouse
+  become: true
   ansible.builtin.file:
-    path: /var/www/lighthouse
+    path: "{{ lighthouse_inst_dir }}"
     state: directory
     owner: "{{ nginx_user }}"
     group: "{{ nginx_user }}"

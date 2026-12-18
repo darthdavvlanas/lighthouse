@@ -1,14 +1,25 @@
 ---
 - name: Install Nginx
+  become: true
   ansible.builtin.package:
-    update_cache: true
     name: nginx
     state: present
-- name: Config nginx
+
+- name: Configure nginx
+  become: true
   ansible.builtin.template:
     backup: true
-    src: "./template/nginx.j2"
-    dest: "/etc/nginx/nginx.conf"
+    src: nginx.conf.j2
+    dest: /etc/nginx/nginx.conf
+    owner: root
+    group: root
     mode: "0644"
     validate: nginx -t -c %s
-  notify: Start nginx service
+  notify: Restart nginx service
+
+- name: Ensure nginx is enabled and running
+  become: true
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true
