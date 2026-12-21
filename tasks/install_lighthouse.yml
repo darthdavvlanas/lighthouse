@@ -1,0 +1,19 @@
+---
+- name: Download Lighthouse archive
+  ansible.builtin.get_url:
+    url: "{{ lighthouse_url }}"
+    dest: "{{ lighthouse_archive }}"
+    mode: "0644"
+
+- name: Create Lighthouse directory
+  ansible.builtin.file:
+    path: /var/www/lighthouse
+    state: directory
+    mode: "0755"
+
+- name: Extract Lighthouse
+  ansible.builtin.unarchive:
+    src: "{{ lighthouse_archive }}"
+    dest: "/var/www/lighthouse"
+    remote_src: true
+    creates: "/var/www/lighthouse/lighthouse-master/index.html"
