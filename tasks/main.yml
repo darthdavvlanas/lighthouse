@@ -1,11 +1,10 @@
-#SPDX-License-Identifier: MIT-0
 ---
 # tasks file for ligthhouse
 - name: Install lighthouse
-  ansible.builtin.include-tasks: install_lighthouse.yml
+  ansible.builtin.include_tasks: install_lighthouse.yml
 
 - name: Install nginx
-  ansible.builtin.include-tasks: install_nginx.yml
+  ansible.builtin.include_tasks: install_nginx.yml
 
 - name: Nginx permissions
-  ansible.builtin.include-tasks: nginx_permissions.yml
+  ansible.builtin.include_tasks: nginx_permissions.yml
