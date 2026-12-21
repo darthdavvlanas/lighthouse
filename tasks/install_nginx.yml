@@ -7,7 +7,7 @@
 - name: Config nginx
   ansible.builtin.template:
     backup: true
-    src: "./template/nginx.j2"
+    src: "./templates/nginx.conf.j2"
     dest: "/etc/nginx/nginx.conf"
     mode: "0644"
     validate: nginx -t -c %s
