@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""Stateful local double: refuse anything except list/create in the test folder."""
+import json
+import os
+import sys
+from pathlib import Path
+
+state = Path(os.environ['YC_TEST_DIR']) / 'vms.json'
+args = sys.argv[1:]
+assert args[:2] == ['compute', 'instance']
+assert args[3:7] == ['--folder-id', 'testfolder', '--format', 'json']
+vms = json.loads(state.read_text()) if state.exists() else []
+if args[2] == 'list':
+    if os.environ.get('YC_TEST_ERROR'):
+        sys.exit('test: folder not accessible')
+    print(json.dumps(vms))
+elif args[2] == 'create':
+    flags = dict(zip(args[7::2], args[8::2]))
+    assert flags['--network-interface'] == 'subnet-id=testsubnet,ipv4-address=auto'
+    assert flags['--create-boot-disk'].startswith('image-folder-id=standard-images,image-family=ubuntu-2404-lts,size=')
+    assert flags['--ssh-key'].endswith('.pub')
+    assert not any(vm['name'] == flags['--name'] for vm in vms)
+    vm = dict(name=flags['--name'], id='test-' + flags['--name'], status='RUNNING',
+              zone_id=flags['--zone'], labels=dict(s.split('=') for s in flags['--labels'].split(',')),
+              resources=dict(cores=flags['--cores'], memory=str(int(flags['--memory'].removesuffix('GB')) * 1024**3)),
+              network_interfaces=[dict(subnet_id='testsubnet', primary_v4_address=dict(address='10.0.0.%d' % (10 + len(vms))))])
+    vms.append(vm)
+    state.write_text(json.dumps(vms))
+    print(json.dumps(vm))
+else:
+    sys.exit('unsupported operation')

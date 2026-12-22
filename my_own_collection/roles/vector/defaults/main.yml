@@ -1,0 +1,4 @@
+---
+vector_version: "0.63.0"
+vector_extract_dir: /opt
+vector_clickhouse_use_default: true

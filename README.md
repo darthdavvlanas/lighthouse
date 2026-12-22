@@ -1,4 +1,10 @@
-# Ansible role: lighthouse
+# Lighthouse: собственные модули Ansible
+
+Ветка `08-ansible-06-module` содержит решение задания Нетологии. В [отчёте](HOMEWORK.md) собраны команды, результаты и скриншоты шагов 4, 6, 15 и 16.
+
+[Коллекция 1.0.0](my_own_collection/README.md) · [Архив для установки](dist/my_own_namespace-yandex_cloud_elk-1.0.0.tar.gz) · [Сценарий Yandex Cloud](my_own_collection/playbooks/observability.yml)
+
+## Исходная роль lighthouse
 
 Устанавливает [Lighthouse](https://github.com/VKCOM/lighthouse) (веб-интерфейс для ClickHouse) и настраивает nginx для его раздачи.
 

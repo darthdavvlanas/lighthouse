@@ -1,0 +1,20 @@
+---
+- name: DNF5 | Remove ClickHouse packages without fetching repository metadata
+  ansible.builtin.dnf5:
+    name: "{{ clickhouse_package }}"
+    state: absent
+    disablerepo: ['*']
+  become: true
+
+- name: DNF5 | Remove the ClickHouse repository
+  ansible.builtin.yum_repository:
+    name: clickhouse
+    file: clickhouse
+    state: absent
+  become: true
+
+- name: DNF5 | Remove the role-managed repository key
+  ansible.builtin.file:
+    path: /etc/pki/rpm-gpg/RPM-GPG-KEY-clickhouse
+    state: absent
+  become: true

@@ -1,0 +1,29 @@
+---
+- name: Create APT key directory
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: "0755"
+
+- name: Install the pinned repository signing key
+  ansible.builtin.get_url:
+    url: "{{ clickhouse_repo_key }}"
+    checksum: "sha256:{{ clickhouse_repo_key_sha256 }}"
+    dest: /etc/apt/keyrings/clickhouse.asc
+    mode: "0644"
+
+- name: Enable ClickHouse stable
+  ansible.builtin.apt_repository:
+    repo: "{{ clickhouse_repo }}"
+    filename: clickhouse
+    state: present
+
+- name: Install ClickHouse packages
+  ansible.builtin.apt:
+    name: >-
+      {{ clickhouse_package if clickhouse_version == 'latest'
+         else clickhouse_package | map('regex_replace', '$', '=' ~ clickhouse_version) | list }}
+    state: "{{ 'latest' if clickhouse_version == 'latest' else 'present' }}"
+    cache_valid_time: 3600
+  environment:
+    DEBIAN_FRONTEND: noninteractive

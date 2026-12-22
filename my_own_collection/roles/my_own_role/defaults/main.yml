@@ -1,0 +1,3 @@
+---
+my_own_role_path: /tmp/lighthouse-role.txt
+my_own_role_content: "Lighthouse: installed collection 1.0.0\n"

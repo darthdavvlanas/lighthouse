@@ -1,0 +1,4 @@
+---
+clickhouse_supported: true
+clickhouse_repo: "deb [signed-by=/etc/apt/keyrings/clickhouse.asc] https://packages.clickhouse.com/deb stable main"
+clickhouse_repo_key: https://packages.clickhouse.com/rpm/lts/repodata/repomd.xml.key

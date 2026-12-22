@@ -1,0 +1,52 @@
+---
+- name: Создать инфраструктуру и собрать временный инвентарь
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  any_errors_fatal: true
+  tags: [provision]
+  tasks:
+    - name: Проверить параметры до обращения к облаку
+      ansible.builtin.assert:
+        that:
+          - ansible_check_mode or (yc_apply | default(false) | bool)
+          - yc_folder_id is defined and yc_subnet_id is defined and yc_ssh_key is defined
+          - yc_hosts | map(attribute='group') | sort == ['clickhouse', 'lighthouse', 'vector']
+          - yc_hosts | map(attribute='name') | unique | length == 3
+          - groups.get('clickhouse', []) + groups.get('vector', []) + groups.get('lighthouse', []) == []
+        fail_msg: Используйте отдельный инвентарь, конфигурацию из примера и --check либо -e yc_apply=true.
+
+    - name: Создать недостающие машины по YAML-спецификации
+      my_own_namespace.yandex_cloud_elk.yc_instance:
+        folder_id: "{{ yc_folder_id }}"
+        zone: "{{ yc_zone }}"
+        subnet_id: "{{ yc_subnet_id }}"
+        ssh_key: "{{ yc_ssh_key }}"
+        name: "{{ item.name }}"
+        image_family: "{{ item.image_family | default(yc_image_family) }}"
+        cores: "{{ item.cores }}"
+        memory_gb: "{{ item.memory_gb }}"
+        disk_gb: "{{ item.disk_gb }}"
+      loop: "{{ yc_hosts }}"
+      loop_control:
+        label: "{{ item.name }}"
+      register: machines
+
+    - name: Добавить ВМ по внутренним адресам
+      ansible.builtin.add_host:
+        name: "{{ item.name }}"
+        groups: ["{{ item.item.group }}", "observability"]
+        ansible_host: "{{ item.private_ip }}"
+        ansible_user: yc-user
+      loop: "{{ machines.results }}"
+      loop_control:
+        label: "{{ item.name }}: {{ item.private_ip | default('план') }}"
+      changed_when: false
+      when: not ansible_check_mode and 'provision' not in ansible_run_tags
+
+    - name: Показать адреса для SSH и проверки инвентаря
+      ansible.builtin.debug:
+        msg: "{{ item.item.group }}: {{ item.name }} -> {{ item.private_ip | default('будет создана') }}"
+      loop: "{{ machines.results }}"
+      loop_control:
+        label: "{{ item.name }}"

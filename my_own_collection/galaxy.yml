@@ -1,0 +1,19 @@
+---
+namespace: my_own_namespace
+name: yandex_cloud_elk
+version: 1.0.0
+readme: README.md
+authors:
+  - darthdavvlanas
+description: Управление текстовыми файлами и учебным стендом ClickHouse, Vector и Lighthouse в Yandex Cloud.
+license:
+  - GPL-3.0-or-later
+tags: [linux, cloud, observability, logging]
+dependencies: {}
+repository: https://github.com/darthdavvlanas/lighthouse
+documentation: https://github.com/darthdavvlanas/lighthouse/blob/1.0.0/my_own_collection/README.md
+issues: https://github.com/darthdavvlanas/lighthouse/issues
+build_ignore:
+  - "*.tar.gz"
+  - tests
+  - "**/__pycache__"

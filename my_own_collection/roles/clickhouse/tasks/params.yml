@@ -1,0 +1,9 @@
+---
+
+- name: "Set clickhouse_service_enable"
+  set_fact:
+    clickhouse_service_enable: "{{ not (clickhouse_remove | bool) }}"
+
+- name: "Set clickhouse_service_ensure"
+  set_fact:
+    clickhouse_service_ensure: "{{ 'stopped' if clickhouse_remove | bool else 'started' }}"

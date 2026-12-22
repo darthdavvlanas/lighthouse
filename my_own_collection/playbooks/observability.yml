@@ -1,0 +1,118 @@
+---
+- name: Создать или найти виртуальные машины
+  ansible.builtin.import_playbook: provision.yml
+
+- name: Подготовить машины Ubuntu
+  hosts: observability
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - name: Дождаться SSH и Python
+      ansible.builtin.wait_for_connection:
+        timeout: 420
+    - name: Дождаться cloud-init
+      ansible.builtin.command: cloud-init status --wait
+      changed_when: false
+    - name: Установить системные зависимости
+      ansible.builtin.apt:
+        name: [ca-certificates, tar, gzip, python3-apt]
+        state: present
+        cache_valid_time: 3600
+
+- name: Установить ClickHouse и подготовить хранилище
+  hosts: clickhouse
+  become: true
+  any_errors_fatal: true
+  vars:
+    clickhouse_listen_host_custom: ["{{ ansible_host }}"]
+    clickhouse_dbs_custom:
+      - {name: logs, state: present}
+    clickhouse_users_default:
+      - name: default
+        password: ""
+        networks: ["::1", "127.0.0.1", "{{ hostvars[groups['vector'][0]].ansible_host }}/32"]
+        profile: default
+        quota: default
+      - name: readonly
+        password: ""
+        networks: ["{{ hostvars[groups['lighthouse'][0]].ansible_host }}/32"]
+        profile: readonly
+        quota: default
+        dbs: [logs]
+  roles:
+    - my_own_namespace.yandex_cloud_elk.clickhouse
+  tasks:
+    - name: Проверить наличие таблицы
+      ansible.builtin.command: clickhouse-client --query "EXISTS TABLE logs.system_logs"
+      register: table_state
+      changed_when: false
+    - name: Создать таблицу до запуска Vector
+      ansible.builtin.command:
+        argv:
+          - clickhouse-client
+          - --query
+          - |
+            CREATE TABLE IF NOT EXISTS logs.system_logs
+            (received_at DateTime64(3) DEFAULT now64(3), host String, file String, message String)
+            ENGINE = MergeTree ORDER BY (host, received_at)
+      when: table_state.stdout == '0'
+
+- name: Собирать системные журналы
+  hosts: vector
+  become: true
+  any_errors_fatal: true
+  pre_tasks:
+    - name: Подготовить файловый источник syslog
+      ansible.builtin.apt:
+        name: rsyslog
+        state: present
+    - name: Включить rsyslog
+      ansible.builtin.service:
+        name: rsyslog
+        state: started
+        enabled: true
+  roles:
+    - my_own_namespace.yandex_cloud_elk.vector
+  tasks:
+    - name: Дать Vector доступ к журналам Ubuntu
+      ansible.builtin.user:
+        name: vector
+        groups: adm
+        append: true
+      notify: Start vector service
+    - name: Применить настройки службы
+      ansible.builtin.meta: flush_handlers
+    - name: Проверить запуск Vector
+      ansible.builtin.systemd_service:
+        name: vector
+        enabled: true
+        state: started
+
+- name: Опубликовать Lighthouse
+  hosts: lighthouse
+  become: true
+  roles:
+    - my_own_namespace.yandex_cloud_elk.lighthouse
+  tasks:
+    - name: Применить настройки Nginx
+      ansible.builtin.meta: flush_handlers
+    - name: Запустить Nginx
+      ansible.builtin.systemd_service:
+        name: nginx
+        enabled: true
+        state: started
+    - name: Проверить веб-интерфейс
+      ansible.builtin.uri:
+        url: http://127.0.0.1/
+        status_code: 200
+    - name: Проверить чтение таблицы с узла Lighthouse
+      ansible.builtin.uri:
+        url: "http://{{ hostvars[groups['clickhouse'][0]].ansible_host }}:8123/?user=readonly"
+        method: POST
+        body: SELECT count() FROM logs.system_logs
+        return_content: true
+      register: log_count
+    - name: Вывести число записей
+      ansible.builtin.debug:
+        msg: "logs.system_logs: {{ log_count.content | trim }}"

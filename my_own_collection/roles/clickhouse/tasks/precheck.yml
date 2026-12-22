@@ -1,0 +1,14 @@
+- name: Requirements check | Checking sse4_2 support
+  command: grep -q sse4_2 /proc/cpuinfo
+  changed_when: False
+
+- name: Requirements check | Not supported distribution && release
+  fail:
+    msg: "Unsupported distribution: {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}"
+  when: not clickhouse_supported|bool
+
+- name: Requirements check | DNF5 support
+  assert:
+    that: ansible_version.full is version('2.19', '>=')
+    fail_msg: "Use ansible-core 2.19 or later for DNF5 targets."
+  when: ansible_facts['pkg_mgr'] == 'dnf5'

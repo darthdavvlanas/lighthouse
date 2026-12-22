@@ -1,0 +1,14 @@
+---
+- name: Remove ClickHouse packages
+  ansible.builtin.apt:
+    name: "{{ clickhouse_package }}"
+    state: absent
+    purge: true
+
+- name: Remove repository and signing key
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/apt/sources.list.d/clickhouse.list
+    - /etc/apt/keyrings/clickhouse.asc

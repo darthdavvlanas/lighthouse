@@ -1,0 +1,41 @@
+---
+- name: DNF5 | Install the pinned ClickHouse repository key
+  ansible.builtin.get_url:
+    url: "{{ clickhouse_repo_key }}"
+    dest: /etc/pki/rpm-gpg/RPM-GPG-KEY-clickhouse
+    checksum: "sha256:{{ clickhouse_repo_key_sha256 }}"
+    owner: root
+    group: root
+    mode: '0644'
+  become: true
+  register: clickhouse_dnf5_key
+
+- name: DNF5 | Configure the ClickHouse repository
+  ansible.builtin.yum_repository:
+    name: clickhouse
+    file: clickhouse
+    description: ClickHouse stable
+    baseurl: "{{ clickhouse_repo }}"
+    enabled: true
+    # Upstream signs repomd.xml, not the individual RPMs.
+    # https://packages.clickhouse.com/rpm/clickhouse.repo
+    repo_gpgcheck: true
+    gpgcheck: false
+    gpgkey: file:///etc/pki/rpm-gpg/RPM-GPG-KEY-clickhouse
+  become: true
+  register: clickhouse_dnf5_repo
+
+- name: DNF5 | Load signed metadata into the per-repository keyring
+  ansible.builtin.command: dnf5 --assumeyes --repo=clickhouse makecache
+  become: true
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: DNF5 | Install ClickHouse packages
+  ansible.builtin.dnf5:
+    name: >-
+      {{ clickhouse_package if clickhouse_version == 'latest'
+         else clickhouse_package | map('regex_replace', '$', '-' ~ clickhouse_version) | list }}
+    state: "{{ 'latest' if clickhouse_version == 'latest' else 'present' }}"
+  become: true
+  when: not ansible_check_mode or not (clickhouse_dnf5_repo.changed or clickhouse_dnf5_key.changed)

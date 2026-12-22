@@ -1,0 +1,10 @@
+---
+- name: Прямой вызов модуля из коллекции
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Записать текстовый файл
+      my_own_namespace.yandex_cloud_elk.my_own_module:
+        path: /tmp/lighthouse-collection.txt
+        content: "Lighthouse: installed module\n"

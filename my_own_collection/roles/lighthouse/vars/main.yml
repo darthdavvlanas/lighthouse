@@ -1,0 +1,3 @@
+---
+# vars file for ligthhouse
+nginx_user: "{{ 'www-data' if ansible_facts['os_family'] == 'Debian' else 'nginx' }}"

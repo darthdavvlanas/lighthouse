@@ -1,0 +1,5 @@
+---
+# defaults file for ligthhouse
+lighthouse_inst_dir: "/var/www/lighthouse"
+lighthouse_url: "https://github.com/VKCOM/lighthouse/archive/refs/heads/master.tar.gz"
+lighthouse_archive: "/tmp/lighthouse.tar.gz"

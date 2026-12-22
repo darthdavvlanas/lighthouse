@@ -1,0 +1,10 @@
+---
+- name: Проверка идемпотентности модуля
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Записать текстовый файл
+      my_own_module:
+        path: /tmp/lighthouse-single.txt
+        content: "Lighthouse: single task\n"

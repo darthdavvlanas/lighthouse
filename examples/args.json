@@ -1,0 +1,6 @@
+{
+  "ANSIBLE_MODULE_ARGS": {
+    "path": "/tmp/lighthouse-direct.txt",
+    "content": "Netology: Lighthouse, Ansible module\n"
+  }
+}

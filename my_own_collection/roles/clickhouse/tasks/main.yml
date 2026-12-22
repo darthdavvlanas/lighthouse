@@ -1,0 +1,79 @@
+---
+# tasks file for clickhouse
+- name: 'Include OS Family Specific Variables'
+  include_vars: "{{ lookup('first_found', params) }}"
+  vars:
+    params:
+      files:
+        - "{{ ansible_facts['os_family'] | lower }}.yml"
+        - 'empty.yml'
+      paths:
+        - 'vars'
+  tags: [always]
+
+- name: Validate the target package manager
+  assert:
+    that:
+      - ansible_facts['pkg_mgr'] | default('unknown') in ['apt', 'yum', 'dnf', 'dnf5']
+    fail_msg: "Unsupported ClickHouse package manager: {{ ansible_facts['pkg_mgr'] | default('unknown') }}"
+  tags: [always]
+
+- include_tasks:
+    file: precheck.yml
+    apply:
+      tags: [always]
+  tags: [always]
+
+- include_tasks:
+    file: params.yml
+    apply:
+      tags: [always]
+  tags: [always]
+
+- include_tasks:
+    file: "install/{{ ansible_facts['pkg_mgr'] }}.yml"
+    apply:
+      tags: [install]
+  tags: [install]
+  when: not clickhouse_remove|bool
+
+- include_tasks:
+    file: configure/sys.yml
+    apply:
+      tags: [config, config_sys]
+  tags: [config, config_sys]
+  when: not clickhouse_remove|bool
+
+- name: "Notify Handlers Now"
+  meta: flush_handlers
+
+- include_tasks: service.yml
+  tags: [always]
+  when: not clickhouse_remove | bool
+
+- name: "Wait for Clickhouse Server to Become Ready"
+  wait_for:
+    port: "{{ clickhouse_tcp_secure_port | default(clickhouse_tcp_port) }}"
+    delay: "{{ clickhouse_ready_delay }}"
+  when: not clickhouse_remove | bool and not ansible_check_mode
+
+- include_tasks:
+    file: configure/db.yml
+    apply:
+      tags: [config, config_db]
+  tags: [config, config_db]
+  when: not clickhouse_remove | bool and not ansible_check_mode
+
+- include_tasks:
+    file: configure/dict.yml
+    apply:
+      tags: [config, config_dict]
+  tags: [config, config_dict]
+  when: not clickhouse_remove|bool
+
+- include_tasks:
+    file: remove.yml
+    apply:
+      tags: [remove]
+  tags: [remove]
+  when: clickhouse_remove|bool

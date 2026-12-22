@@ -1,0 +1,18 @@
+---
+
+- name: Check for an existing service before removal
+  service_facts:
+  when: clickhouse_remove | bool and ansible_facts['service_mgr'] == 'systemd'
+
+- name: >-
+    Ensure {{ clickhouse_service }}
+    is enabled: {{ clickhouse_service_enable }}
+    and state: {{ clickhouse_service_ensure }}
+  service:
+    name: "{{ clickhouse_service }}"
+    enabled: "{{ clickhouse_service_enable }}"
+    state: "{{ clickhouse_service_ensure }}"
+  become: true
+  when: >-
+    not (clickhouse_remove | bool) or ansible_facts['service_mgr'] != 'systemd'
+    or clickhouse_service in ansible_facts['services']

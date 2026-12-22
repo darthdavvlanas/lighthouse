@@ -1,0 +1,10 @@
+---
+# tasks file for ligthhouse
+- name: Install lighthouse
+  ansible.builtin.include_tasks: install_lighthouse.yml
+
+- name: Install nginx
+  ansible.builtin.include_tasks: install_nginx.yml
+
+- name: Nginx permissions
+  ansible.builtin.include_tasks: nginx_permissions.yml

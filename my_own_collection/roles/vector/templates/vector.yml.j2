@@ -1,0 +1,25 @@
+# /etc/vector/vector.yaml
+sources:
+  system_logs:
+    type: file
+    include:
+      - /var/log/messages
+      - /var/log/syslog
+    read_from: beginning
+
+sinks:
+  clickhouse_sink:
+    type: clickhouse
+    inputs:
+      - system_logs
+    endpoint: "http://{{ hostvars[groups['clickhouse'][0]]['ansible_host'] }}:8123"
+    database: logs
+    table: system_logs
+    format: json_each_row
+    skip_unknown_fields: true
+{% if not (vector_clickhouse_use_default | bool) %}
+    auth:
+      strategy: basic
+      user: vector
+      password: {{ vector_clickhouse_password | string | to_json }}
+{% endif %}

@@ -1,0 +1,8 @@
+---
+# handlers file for ligthhouse
+- name: Start nginx service
+  ansible.builtin.systemd:
+    name: nginx
+    state: restarted
+    enabled: true
+    daemon_reload: true

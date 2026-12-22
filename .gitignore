@@ -1,0 +1,7 @@
+*.retry
+__pycache__/
+*.py[cod]
+.venv/
+collections/
+yc.local.yml
+.ansible/

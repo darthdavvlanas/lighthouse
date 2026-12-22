@@ -1,0 +1,15 @@
+---
+# Assigning permissions depending on the distribution
+- name: Set ownership for Lighthouse
+  ansible.builtin.file:
+    path: "{{ lighthouse_inst_dir }}"
+    state: directory
+    owner: "{{ nginx_user }}"
+    group: "{{ nginx_user }}"
+    recurse: true
+    setype: >-
+      {{ 'httpd_sys_content_t'
+         if (ansible_facts['os_family'] == 'RedHat'
+             and ansible_facts['selinux'] is defined
+             and ansible_facts['selinux']['status'] == 'enabled')
+         else omit }}
